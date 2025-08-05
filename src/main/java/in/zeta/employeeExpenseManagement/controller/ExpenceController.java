@@ -1,4 +1,4 @@
-package org.zeta.expenceManagement.controller;
+package in.zeta.employeeExpenseManagement.controller;
 
 public class ExpenceController {
     public static void main(String[] args) {
