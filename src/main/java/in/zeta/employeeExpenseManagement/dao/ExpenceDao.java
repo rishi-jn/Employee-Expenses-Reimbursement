@@ -1,4 +1,4 @@
-package org.zeta.expenceManagement.dao;
+package in.zeta.employeeExpenseManagement.dao;
 
 public class ExpenceDao {
     public static void main(String[] args) {
