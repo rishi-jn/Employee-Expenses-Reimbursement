@@ -8,13 +8,14 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
 
@@ -28,11 +29,14 @@ public class User {
     @GeneratedValue
     private UUID id;
 
+    @NotNull(message = "First name is required")
     private String firstName;
 
+    @NotNull(message = "Last name is required")
     private String lastName;
 
     @Column(unique = true)
+    @Email(message = "Invalid email format")
     private String email;
 
     private String password;
