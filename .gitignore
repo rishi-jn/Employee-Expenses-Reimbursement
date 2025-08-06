@@ -36,3 +36,24 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+*.class
+target/
+
+.DS_Store
+CHANGELOG.md
+
+# Idea
+*.iml
+.idea/
+
+# Maven
+pom.xml.versionsBackup
+dependency-reduced-pom.xml
+
+# NetBeans
+nb-configuration.xml
+nbactions.xml
+output.txt
+pom.xml.releaseBackup
+release.properties
