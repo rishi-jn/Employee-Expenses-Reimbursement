@@ -1,16 +1,38 @@
-version: '3.8'
+version: "3.8"
+
 services:
-  db:
-    image: mysql
+  postgres:
+    image: postgres:15
+    container_name: zeta_postgres
     environment:
-      MYSQL_DATABASE: expenses
-      MYSQL_ROOT_PASSWORD: root
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: zeta_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     ports:
-      - "3306:3306"
+      - "5432:5432"
 
   backend:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zeta_backend
     depends_on:
-      - db
+      - postgres
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/zeta_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      JWT_SECRET: your-secret-key
     ports:
       - "8080:8080"
+    networks:
+      - zeta-net
+
+volumes:
+  postgres_data:
+
+networks:
+  zeta-net:
