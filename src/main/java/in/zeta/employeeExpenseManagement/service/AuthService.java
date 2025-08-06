@@ -26,9 +26,11 @@ public class AuthService {
 
     public void register(RegisterRequest request) {
         User user = new User();
-        user.setName(request.getName());
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
         user.setEmail(request.getEmail());
         user.setPassword(encoder.encode(request.getPassword()));
+        user.setEmployeeId(request.getEmployeeId());
         user.setRole(request.getRole());
         userRepo.save(user);
     }

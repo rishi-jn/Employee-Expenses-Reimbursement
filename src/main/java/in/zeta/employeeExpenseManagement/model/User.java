@@ -25,12 +25,17 @@ public class User {
     @GeneratedValue
     private UUID id;
 
-    private String name;
+    private String firstName;
+
+    private String lastName;
 
     @Column(unique = true)
     private String email;
 
     private String password;
+
+    @Column(unique = true)
+    private String employeeId;
 
     @Enumerated(EnumType.STRING)
     private Role role;
