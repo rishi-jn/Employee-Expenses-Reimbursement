@@ -1,5 +1,6 @@
 package in.zeta.employeeExpenseManagement.controller;
 
+import in.zeta.employeeExpenseManagement.dto.ExpensceResponseDto;
 import in.zeta.employeeExpenseManagement.dto.ExpenseRequest;
 import in.zeta.employeeExpenseManagement.enums.ExpenseStatus;
 import in.zeta.employeeExpenseManagement.model.Expense;
@@ -15,7 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @RestController
-@RequestMapping("/expenses")
+@RequestMapping("/claim")
 @RequiredArgsConstructor
 public class ExpenseController {
 
@@ -23,7 +24,7 @@ public class ExpenseController {
     private final CloudinaryService cloudinaryService;
     private final JwtUtil jwtUtil;
 
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value="/add", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> addExpenseWithReceipt(
             @RequestHeader("Authorization") String authHeader,
             @RequestPart("expense") ExpenseRequest request,
@@ -33,17 +34,17 @@ public class ExpenseController {
             String token = authHeader.substring(7);
             String userEmail = jwtUtil.extractEmail(token);
             String receiptUrl = cloudinaryService.uploadFile(file);
-            Expense saved = expenseService.addExpenseWithReceipt(request, userEmail, receiptUrl);
+            ExpensceResponseDto response = expenseService.addExpenseWithReceipt(request, userEmail, receiptUrl);
 
-            return ResponseEntity.ok(saved);
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError().body("Error: " + e.getMessage());
         }
     }
 
-    @GetMapping
-    public ResponseEntity<List<Expense>> getExpenses(@RequestHeader("Authorization") String authHeader) {
+    @GetMapping("/getAll")
+    public ResponseEntity<List<ExpensceResponseDto>> getExpenses(@RequestHeader("Authorization") String authHeader) {
         String token = authHeader.substring(7);
         String userEmail = jwtUtil.extractEmail(token);
         return ResponseEntity.ok(expenseService.getUserExpenses(userEmail));

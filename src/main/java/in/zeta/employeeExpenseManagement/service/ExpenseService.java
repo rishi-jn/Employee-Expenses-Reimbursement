@@ -1,6 +1,8 @@
 package in.zeta.employeeExpenseManagement.service;
 
+import in.zeta.employeeExpenseManagement.dto.ExpensceResponseDto;
 import in.zeta.employeeExpenseManagement.dto.ExpenseRequest;
+import in.zeta.employeeExpenseManagement.dto.UserDTO;
 import in.zeta.employeeExpenseManagement.enums.ExpenseStatus;
 import in.zeta.employeeExpenseManagement.exception.ResourceNotFoundException;
 import in.zeta.employeeExpenseManagement.model.Expense;
@@ -11,12 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -26,39 +24,45 @@ public class ExpenseService {
     private final ExpenseRepository expenseRepository;
     private final UserRepository userRepository;
 
+    public List<ExpensceResponseDto> getUserExpenses(String userEmail) {
+        log.info("Fetching expenses for user: {}", userEmail);
+        List<Expense> expenses = expenseRepository.findByUserEmail(userEmail);
+
+        return expenses.stream().map(expense -> ExpensceResponseDto.builder()
+                .id(expense.getId())
+                .userDTO(UserDTO.builder()
+                        .id(expense.getUser().getId())
+                        .firstName(expense.getUser().getFirstName())
+                        .lastName(expense.getUser().getLastName())
+                        .email(expense.getUser().getEmail())
+                        .employeeId(expense.getUser().getEmployeeId())
+                        .role(expense.getUser().getRole())
+                        .build())
+                .description(expense.getDescription())
+                .amount(expense.getAmount())
+                .date(expense.getDate())
+                .expenseType(expense.getExpenseType())
+                .receiptPath(expense.getReceiptPath())
+                .userEmail(expense.getUserEmail())
+                .status(expense.getStatus())
+                .build()
+        ).toList();
+    }
+
     @Transactional
-    public Expense addExpense(ExpenseRequest request, String userEmail) {
-        log.info("Adding expense for user: {}", userEmail);
+    public ExpensceResponseDto addExpenseWithReceipt(ExpenseRequest request, String userEmail, String receiptUrl) {
+        log.info("Adding expense with receipt for user: {}", userEmail);
 
         if (request.getAmount() == null || request.getAmount() <= 0) {
             throw new IllegalArgumentException("Expense amount must be greater than 0");
         }
-
-        Expense expense = Expense.builder()
-                .description(request.getDescription())
-                .amount(request.getAmount())
-                .date(request.getDate())
-                .userEmail(userEmail)
-                .status(ExpenseStatus.PENDING)
-                .build();
-
-        return expenseRepository.save(expense);
-    }
-
-    public List<Expense> getUserExpenses(String userEmail) {
-        log.info("Fetching expenses for user: {}", userEmail);
-        return expenseRepository.findByUserEmail(userEmail);
-    }
-
-    @Transactional
-    public Expense addExpenseWithReceipt(ExpenseRequest request, String userEmail, String receiptUrl) {
-        log.info("Adding expense with receipt for user: {}", userEmail);
 
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + userEmail));
 
         Expense expense = Expense.builder()
                 .user(user)
+                .expenseType(request.getExpenseType())
                 .description(request.getDescription())
                 .amount(request.getAmount())
                 .date(request.getDate())
@@ -67,7 +71,26 @@ public class ExpenseService {
                 .status(ExpenseStatus.PENDING)
                 .build();
 
-        return expenseRepository.save(expense);
+        Expense saved = expenseRepository.save(expense);
+
+        return ExpensceResponseDto.builder()
+                .id(saved.getId())
+                .userDTO(UserDTO.builder()
+                        .id(user.getId())
+                        .firstName(user.getFirstName())
+                        .lastName(user.getLastName())
+                        .email(user.getEmail())
+                        .employeeId(user.getEmployeeId())
+                        .role(user.getRole())
+                        .build())
+                .description(saved.getDescription())
+                .amount(saved.getAmount())
+                .date(saved.getDate())
+                .expenseType(saved.getExpenseType())
+                .receiptPath(saved.getReceiptPath())
+                .userEmail(saved.getUserEmail())
+                .status(saved.getStatus())
+                .build();
     }
 
     @Transactional
