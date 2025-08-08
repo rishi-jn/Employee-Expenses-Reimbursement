@@ -1,10 +1,15 @@
 package in.zeta.employeeExpenseManagement.model;
 
+import in.zeta.employeeExpenseManagement.dto.UserDTO;
 import in.zeta.employeeExpenseManagement.enums.ExpenseStatus;
+import in.zeta.employeeExpenseManagement.enums.ExpenseType;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDate;
+import java.util.Date;
 
 @Entity
 @Data
@@ -21,6 +26,10 @@ public class Expense {
     @JoinColumn(name = "user_id")
     private User user;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ExpenseType expenseType;
+
     private String receiptPath;
 
     private String description;
@@ -33,5 +42,13 @@ public class Expense {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ExpenseStatus status;
+
+    @CreationTimestamp
+    @Column(updatable = false, name = "created_at")
+    private Date createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private Date updatedAt;
 
 }

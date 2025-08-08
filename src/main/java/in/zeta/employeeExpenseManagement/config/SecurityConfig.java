@@ -38,7 +38,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/users/**").authenticated()
-                        .requestMatchers("/expenses/**").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/claim/add","/claim/getAll").hasAnyRole("EMPLOYEE")
+                        .requestMatchers("/claim/getAll", "/claim/{id}/status").hasAnyRole("ADMIN")
                         .anyRequest().denyAll()
                 )
                 .exceptionHandling(exception -> exception
