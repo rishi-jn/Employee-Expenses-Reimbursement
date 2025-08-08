@@ -49,6 +49,15 @@ public class ExpenseService {
         ).toList();
     }
 
+    public Expense getExpenseByIdAndUserEmail(Long id, String userEmail) {
+        log.info("Fetching expense with id {} for user: {}", id, userEmail);
+        Expense expense = expenseRepository.findByIdAndUserEmail(id, userEmail);
+        if (expense == null) {
+            throw new ResourceNotFoundException("Expense not found with id: " + id + " for user: " + userEmail);
+        }
+        return expense;
+    }
+
     @Transactional
     public ExpensceResponseDto addExpenseWithReceipt(ExpenseRequest request, String userEmail, String receiptUrl) {
         log.info("Adding expense with receipt for user: {}", userEmail);

@@ -50,6 +50,14 @@ public class ExpenseController {
         return ResponseEntity.ok(expenseService.getUserExpenses(userEmail));
     }
 
+    @GetMapping("/my/{claimId}")
+    public ResponseEntity<Expense> getExpenseWithIDAndUserEmail(@PathVariable Long claimId,
+                                                    @RequestHeader("Authorization") String authHeader) {
+        String token = authHeader.substring(7);
+        String userEmail = jwtUtil.extractEmail(token);
+        return ResponseEntity.ok(expenseService.getExpenseByIdAndUserEmail(claimId, userEmail));
+    }
+
     @PatchMapping("/{id}/status")
     public ResponseEntity<?> updateStatus(@PathVariable Long id,
                                           @RequestParam ExpenseStatus status) {
