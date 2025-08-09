@@ -6,7 +6,7 @@ import in.zeta.employeeExpenseManagement.enums.ExpenseStatus;
 import in.zeta.employeeExpenseManagement.model.Expense;
 import in.zeta.employeeExpenseManagement.service.ExpenseService;
 import in.zeta.employeeExpenseManagement.service.CloudinaryService;
-import in.zeta.employeeExpenseManagement.Utility.JwtUtil;
+import in.zeta.employeeExpenseManagement.utility.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

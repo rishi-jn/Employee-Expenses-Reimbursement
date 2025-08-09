@@ -1,4 +1,4 @@
-package in.zeta.employeeExpenseManagement.Utility;
+package in.zeta.employeeExpenseManagement.utility;
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
