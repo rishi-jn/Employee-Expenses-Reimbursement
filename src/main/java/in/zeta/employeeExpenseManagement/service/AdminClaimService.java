@@ -47,7 +47,7 @@ public class AdminClaimService {
     }
 
     private UserDTO mapToUserResponseDto(User user) {
-        if(user==null)
+        if(user == null)
             return null;
         UserDTO dto = new UserDTO();
         dto.setId(user.getId());
