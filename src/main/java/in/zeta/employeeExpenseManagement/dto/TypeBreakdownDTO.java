@@ -1,0 +1,13 @@
+package in.zeta.employeeExpenseManagement.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data @AllArgsConstructor @NoArgsConstructor
+public class TypeBreakdownDTO {
+    private String expenseType;
+    private Double totalAmount;
+    private Long count;
+}
+
