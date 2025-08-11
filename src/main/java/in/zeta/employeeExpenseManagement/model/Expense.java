@@ -52,9 +52,6 @@ public class Expense {
     @Column(name = "updated_at")
     private Date updatedAt;
 
-    @Column(columnDefinition = "TEXT")
-    private String adminComment;
-
     @ManyToOne
     @JoinColumn(name = "reviewed_by")
     private User reviewedBy;

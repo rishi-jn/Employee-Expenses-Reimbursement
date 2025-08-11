@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/admin/claims")
@@ -34,16 +35,21 @@ public class AdminClaimController {
 
     @PutMapping("/{claimId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ClaimResponseDTO> reviewClaim(
+    public ResponseEntity<Map<String, String>> reviewClaim(
             @PathVariable Long claimId,
             @RequestBody ClaimReviewRequest request,
             @RequestHeader("Authorization") String authHeader) {
-
         String token = authHeader.substring(7);
         String adminEmail = jwtUtil.extractEmail(token);
+        return ResponseEntity.ok(adminClaimService.reviewClaim(claimId, request, adminEmail));
+    }
 
-        ClaimResponseDTO reviewed = adminClaimService.reviewClaim(claimId, request, adminEmail);
-        return ResponseEntity.ok(reviewed);
+    @GetMapping("/{claimId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<ClaimResponseDTO>> getClaimsWithId(
+            @PathVariable Long claimId
+    ) {
+        return ResponseEntity.ok(adminClaimService.getClaimByIdAsList(claimId));
     }
 
 }

@@ -52,7 +52,6 @@ public class SecurityConfig {
 
                         // Other authenticated routes
                         .requestMatchers("/users/**").authenticated()
-                        .requestMatchers("/claim/add","/claim/getAll").hasAnyRole("EMPLOYEE")
                         .requestMatchers("/admin/claims/**").hasRole("ADMIN")
                         .anyRequest().denyAll()
                 )

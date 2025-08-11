@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -40,7 +41,6 @@ public class AdminClaimService {
         dto.setDate(expense.getDate());
         dto.setUserEmail(expense.getUserEmail());
         dto.setStatus(expense.getStatus().toString());
-        dto.setAdminComment(expense.getAdminComment());
         dto.setReviewedBy(expense.getReviewedBy() != null ? mapToUserResponseDto(expense.getReviewedBy()) : null);
         dto.setReviewedAt(expense.getReviewedAt());
         return dto;
@@ -59,7 +59,14 @@ public class AdminClaimService {
         return dto;
     }
 
-    public ClaimResponseDTO reviewClaim(Long claimId, ClaimReviewRequest request, String adminEmail) {
+    public List<ClaimResponseDTO> getClaimByIdAsList(Long claimId) {
+        Expense expense = expenseRepository.findById(claimId)
+                .orElseThrow(() -> new ResourceNotFoundException("Claim not found with id: " + claimId));
+        return List.of(mapToExpenseResponseDto(expense));
+    }
+
+
+    public Map<String, String> reviewClaim(Long claimId, ClaimReviewRequest request, String adminEmail) {
         Expense expense = expenseRepository.findById(claimId)
                 .orElseThrow(() -> new ResourceNotFoundException("Claim not found"));
 
@@ -71,13 +78,14 @@ public class AdminClaimService {
                 .orElseThrow(() -> new ResourceNotFoundException("Admin not found"));
 
         expense.setStatus(request.getStatus());
-        expense.setAdminComment(request.getAdminComment());
         expense.setReviewedBy(admin);
         expense.setReviewedAt(LocalDateTime.now());
 
-        Expense updatedExpense = expenseRepository.save(expense);
-        return mapToExpenseResponseDto(updatedExpense);
+        expenseRepository.save(expense);
+
+        return Map.of("message", "Status has been " + request.getStatus().name());
     }
+
 
 }
 

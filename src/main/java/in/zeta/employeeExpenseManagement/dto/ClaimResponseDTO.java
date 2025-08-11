@@ -17,7 +17,6 @@ public class ClaimResponseDTO {
     private LocalDate date;
     private String userEmail;
     private String status;
-    private String adminComment;
     private UserDTO reviewedBy;
     private LocalDateTime reviewedAt;
 }
