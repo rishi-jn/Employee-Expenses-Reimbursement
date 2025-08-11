@@ -28,25 +28,17 @@ public class ExpenseService {
         log.info("Fetching expenses for user: {}", userEmail);
         List<Expense> expenses = expenseRepository.findByUserEmail(userEmail);
 
-        return expenses.stream().map(expense -> ExpensceResponseDto.builder()
-                .id(expense.getId())
-                .userDTO(UserDTO.builder()
-                        .id(expense.getUser().getId())
-                        .firstName(expense.getUser().getFirstName())
-                        .lastName(expense.getUser().getLastName())
-                        .email(expense.getUser().getEmail())
-                        .employeeId(expense.getUser().getEmployeeId())
-                        .role(expense.getUser().getRole())
-                        .build())
-                .description(expense.getDescription())
-                .amount(expense.getAmount())
-                .date(expense.getDate())
-                .expenseType(expense.getExpenseType())
-                .receiptPath(expense.getReceiptPath())
-                .userEmail(expense.getUserEmail())
-                .status(expense.getStatus())
-                .build()
-        ).toList();
+        return expenses.stream().map(this::convertToExpenseResponseDto).toList();
+    }
+
+    public ExpensceResponseDto getExpenseByIdAndUserEmail(Long id, String userEmail) {
+        log.info("Fetching expense with id {} for user: {}", id, userEmail);
+        Expense expense = expenseRepository.findByIdAndUserEmail(id, userEmail);
+        if (expense == null) {
+            throw new ResourceNotFoundException("Expense not found with id: " + id + " for user: " + userEmail);
+        }
+
+        return convertToExpenseResponseDto(expense);
     }
 
     @Transactional
@@ -71,26 +63,9 @@ public class ExpenseService {
                 .status(ExpenseStatus.PENDING)
                 .build();
 
-        Expense saved = expenseRepository.save(expense);
+        Expense savedExpense = expenseRepository.save(expense);
 
-        return ExpensceResponseDto.builder()
-                .id(saved.getId())
-                .userDTO(UserDTO.builder()
-                        .id(user.getId())
-                        .firstName(user.getFirstName())
-                        .lastName(user.getLastName())
-                        .email(user.getEmail())
-                        .employeeId(user.getEmployeeId())
-                        .role(user.getRole())
-                        .build())
-                .description(saved.getDescription())
-                .amount(saved.getAmount())
-                .date(saved.getDate())
-                .expenseType(saved.getExpenseType())
-                .receiptPath(saved.getReceiptPath())
-                .userEmail(saved.getUserEmail())
-                .status(saved.getStatus())
-                .build();
+        return convertToExpenseResponseDto(savedExpense);
     }
 
     @Transactional
@@ -102,5 +77,18 @@ public class ExpenseService {
 
         expense.setStatus(status);
         return expenseRepository.save(expense);
+    }
+
+    private ExpensceResponseDto convertToExpenseResponseDto(Expense expense) {
+        return ExpensceResponseDto.builder()
+                .id(expense.getId())
+                .description(expense.getDescription())
+                .userEmail(expense.getUserEmail())
+                .amount(expense.getAmount())
+                .date(expense.getDate())
+                .expenseType(expense.getExpenseType())
+                .receiptPath(expense.getReceiptPath())
+                .status(expense.getStatus())
+                .build();
     }
 }
