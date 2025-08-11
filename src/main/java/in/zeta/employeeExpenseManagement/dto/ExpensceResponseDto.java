@@ -13,7 +13,6 @@ import java.time.LocalDate;
 public class ExpensceResponseDto {
 
     private Long id;
-    private UserDTO userDTO;
     private String description;
     private Double amount;
     private LocalDate date;

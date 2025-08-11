@@ -2,8 +2,6 @@ package in.zeta.employeeExpenseManagement.controller;
 
 import in.zeta.employeeExpenseManagement.dto.ExpensceResponseDto;
 import in.zeta.employeeExpenseManagement.dto.ExpenseRequest;
-import in.zeta.employeeExpenseManagement.enums.ExpenseStatus;
-import in.zeta.employeeExpenseManagement.model.Expense;
 import in.zeta.employeeExpenseManagement.service.ExpenseService;
 import in.zeta.employeeExpenseManagement.service.CloudinaryService;
 import in.zeta.employeeExpenseManagement.utility.JwtUtil;
@@ -51,18 +49,10 @@ public class ExpenseController {
     }
 
     @GetMapping("/my/{claimId}")
-    public ResponseEntity<Expense> getExpenseWithIDAndUserEmail(@PathVariable Long claimId,
+    public ResponseEntity<ExpensceResponseDto> getExpenseWithIDAndUserEmail(@PathVariable Long claimId,
                                                     @RequestHeader("Authorization") String authHeader) {
         String token = authHeader.substring(7);
         String userEmail = jwtUtil.extractEmail(token);
         return ResponseEntity.ok(expenseService.getExpenseByIdAndUserEmail(claimId, userEmail));
     }
-
-    @PatchMapping("/{id}/status")
-    public ResponseEntity<?> updateStatus(@PathVariable Long id,
-                                          @RequestParam ExpenseStatus status) {
-        Expense expense = expenseService.updateStatus(id, status);
-        return ResponseEntity.ok(expense);
-    }
-
 }
