@@ -4,8 +4,6 @@ import in.zeta.employeeExpenseManagement.enums.ExpenseStatus;
 import in.zeta.employeeExpenseManagement.enums.ExpenseType;
 import lombok.Builder;
 import lombok.Data;
-
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data

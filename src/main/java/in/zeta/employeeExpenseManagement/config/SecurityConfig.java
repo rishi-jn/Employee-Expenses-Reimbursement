@@ -39,7 +39,7 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/users/**").authenticated()
                         .requestMatchers("/claim/add","/claim/getAll").hasAnyRole("EMPLOYEE")
-                        .requestMatchers("/claim/getAll", "/claim/{id}/status").hasAnyRole("ADMIN")
+                        .requestMatchers("/admin/claims/**").hasRole("ADMIN")
                         .anyRequest().denyAll()
                 )
                 .exceptionHandling(exception -> exception
