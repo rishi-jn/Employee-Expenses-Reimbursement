@@ -52,7 +52,7 @@ public class SecurityConfig {
 
                         // Other authenticated routes
                         .requestMatchers("/users/**").authenticated()
-
+                        .requestMatchers("/admin/claims/**").hasRole("ADMIN")
                         .anyRequest().denyAll()
                 )
                 .exceptionHandling(exception -> exception
