@@ -1,6 +1,5 @@
 package in.zeta.employeeExpenseManagement.model;
 
-import in.zeta.employeeExpenseManagement.dto.UserDTO;
 import in.zeta.employeeExpenseManagement.enums.ExpenseStatus;
 import in.zeta.employeeExpenseManagement.enums.ExpenseType;
 import jakarta.persistence.*;
