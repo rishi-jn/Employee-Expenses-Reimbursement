@@ -51,6 +51,11 @@ public class GlobalExceptionHandler {
             errorDetail.setProperty("description", "The JWT token has expired");
         }
 
+        if (exception instanceof InvalidTokenException) {
+            errorDetail = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(403), exception.getMessage());
+            errorDetail.setProperty("description", "The JWT token is invalid or missing");
+        }
+
         if(exception instanceof InvalidPasswordException) {
             errorDetail = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(400), exception.getMessage());
             errorDetail.setProperty("description", "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one digit, and one special character.");
@@ -70,6 +75,11 @@ public class GlobalExceptionHandler {
                 errorDetail = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(500), txEx.getMessage());
                 errorDetail.setProperty("description", "Transaction failed due to unexpected reason.");
             }
+        }
+
+        if(exception instanceof ResourceNotFoundException){
+            errorDetail = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(404), exception.getMessage());
+            errorDetail.setProperty("description", "The requested resource was not found.");
         }
 
         if (errorDetail == null) {

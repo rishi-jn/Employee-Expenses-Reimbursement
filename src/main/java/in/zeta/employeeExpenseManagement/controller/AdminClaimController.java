@@ -1,6 +1,6 @@
 package in.zeta.employeeExpenseManagement.controller;
 
-import in.zeta.employeeExpenseManagement.Utility.JwtUtil;
+import in.zeta.employeeExpenseManagement.utility.JwtUtil;
 import in.zeta.employeeExpenseManagement.dto.ClaimResponseDTO;
 import in.zeta.employeeExpenseManagement.dto.ClaimReviewRequest;
 import in.zeta.employeeExpenseManagement.model.Expense;

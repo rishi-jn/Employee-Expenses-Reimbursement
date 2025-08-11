@@ -3,6 +3,7 @@ package in.zeta.employeeExpenseManagement.config;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -36,7 +37,20 @@ public class SecurityConfig {
         http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Public endpoints
                         .requestMatchers("/auth/**").permitAll()
+
+                        // Employee actions
+                        .requestMatchers(HttpMethod.POST, "/claim/add").hasRole("EMPLOYEE")
+                        .requestMatchers(HttpMethod.GET, "/claim/getAll", "/claim/my/**").hasRole("EMPLOYEE")
+
+                        // Admin actions
+                        .requestMatchers(HttpMethod.PUT, "/claim/{id}/status").hasRole("ADMIN")
+
+                        // Employee and Admin actions
+                        .requestMatchers("/comment/**").hasAnyRole("EMPLOYEE", "ADMIN")
+
+                        // Other authenticated routes
                         .requestMatchers("/users/**").authenticated()
                         .requestMatchers("/claim/add","/claim/getAll").hasAnyRole("EMPLOYEE")
                         .requestMatchers("/admin/claims/**").hasRole("ADMIN")
@@ -55,6 +69,7 @@ public class SecurityConfig {
                         })
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+
         return http.build();
     }
 }

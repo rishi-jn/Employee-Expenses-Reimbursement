@@ -1,6 +1,6 @@
 package in.zeta.employeeExpenseManagement.config;
 
-import in.zeta.employeeExpenseManagement.Utility.JwtUtil;
+import in.zeta.employeeExpenseManagement.utility.JwtUtil;
 import in.zeta.employeeExpenseManagement.model.User;
 import in.zeta.employeeExpenseManagement.respository.UserRepository;
 import jakarta.servlet.FilterChain;
