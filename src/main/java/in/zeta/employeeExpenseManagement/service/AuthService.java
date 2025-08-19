@@ -15,14 +15,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthService {
 
-    @Autowired
     private UserRepository userRepo;
-
-    @Autowired
     private PasswordEncoder encoder;
+    private JwtUtil jwtUtil;
 
     @Autowired
-    private JwtUtil jwtUtil;
+    public AuthService(UserRepository userRepo, PasswordEncoder encoder, JwtUtil jwtUtil) {
+        this.userRepo = userRepo;
+        this.encoder = encoder;
+        this.jwtUtil = jwtUtil;
+    }
 
     public void register(RegisterRequest request) {
         User user = new User();
@@ -48,7 +50,7 @@ public class AuthService {
         return new AuthResponse(token);
     }
 
-    public void validatePassword(String password) {
+    private void validatePassword(String password) {
         String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
         if (!password.matches(regex)) {
             throw new InvalidPasswordException(
