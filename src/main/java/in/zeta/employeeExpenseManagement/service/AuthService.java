@@ -25,14 +25,15 @@ public class AuthService {
     private JwtUtil jwtUtil;
 
     public void register(RegisterRequest request) {
-        User user = new User();
-        user.setFirstName(request.getFirstName());
-        user.setLastName(request.getLastName());
-        user.setEmail(request.getEmail());
         validatePassword(request.getPassword());
-        user.setPassword(encoder.encode(request.getPassword()));
-        user.setEmployeeId(request.getEmployeeId());
-        user.setRole(request.getRole());
+        User user = User.builder()
+                .firstName(request.getFirstName())
+                .lastName(request.getLastName())
+                .email(request.getEmail())
+                .password(encoder.encode(request.getPassword()))
+                .employeeId(request.getEmployeeId())
+                .role(request.getRole())
+                .build();
         userRepo.save(user);
     }
 

@@ -68,7 +68,7 @@ public class AdminClaimService {
 
     public Map<String, String> reviewClaim(Long claimId, ClaimReviewRequest request, String adminEmail) {
         Expense expense = expenseRepository.findById(claimId)
-                .orElseThrow(() -> new ResourceNotFoundException("Claim not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Claim not found with id: " + claimId));
 
         if (expense.getStatus() != ExpenseStatus.PENDING) {
             throw new IllegalStateException("Only PENDING claims can be reviewed");
@@ -83,7 +83,7 @@ public class AdminClaimService {
 
         expenseRepository.save(expense);
 
-        return Map.of("message", "Status has been " + request.getStatus().name());
+        return Map.of("message", "Status has been " + request.getStatus().name()+request.getAdminComment());
     }
 
 
