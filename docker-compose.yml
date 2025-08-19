@@ -11,4 +11,4 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: root
     volumes:
-      - ./src/main/db/sql/migrations/:/docker-entrypoint-initdb.d/
+      - ./src/main/db/sql.migrations/:/docker-entrypoint-initdb.d/
