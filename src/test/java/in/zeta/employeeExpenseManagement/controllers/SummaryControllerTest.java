@@ -73,8 +73,7 @@ class SummaryControllerTest {
 
     @Test
     void testEmployeeSummary_InvalidAuthHeader() {
-        String badAuthHeader = "Bearer"; // too short, substring(7) will fail
-
+        String badAuthHeader = "Bearer";
         assertThrows(StringIndexOutOfBoundsException.class, () ->
                 controller.employeeSummary(badAuthHeader, null, null)
         );
