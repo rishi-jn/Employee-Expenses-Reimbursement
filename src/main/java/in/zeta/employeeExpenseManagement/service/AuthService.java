@@ -1,5 +1,6 @@
 package in.zeta.employeeExpenseManagement.service;
 
+import in.zeta.employeeExpenseManagement.token.JwtTokenProvider;
 import in.zeta.employeeExpenseManagement.utility.JwtUtil;
 import in.zeta.employeeExpenseManagement.dto.AuthResponse;
 import in.zeta.employeeExpenseManagement.dto.LoginRequest;
@@ -15,14 +16,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthService {
 
-    @Autowired
     private UserRepository userRepo;
-
-    @Autowired
     private PasswordEncoder encoder;
+    private JwtTokenProvider jwtTokenProvider;
 
     @Autowired
-    private JwtUtil jwtUtil;
+    public AuthService(UserRepository userRepo, PasswordEncoder encoder, JwtTokenProvider jwtTokenProvider) {
+        this.userRepo = userRepo;
+        this.encoder = encoder;
+        this.jwtTokenProvider = jwtTokenProvider;
+    }
 
     public void register(RegisterRequest request) {
         User user = new User();
@@ -44,11 +47,11 @@ public class AuthService {
             throw new BadCredentialsException("Invalid password");
         }
 
-        String token = jwtUtil.generateToken(user.getEmail());
+        String token = jwtTokenProvider.generateToken(user.getEmail());
         return new AuthResponse(token);
     }
 
-    public void validatePassword(String password) {
+    private void validatePassword(String password) {
         String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
         if (!password.matches(regex)) {
             throw new InvalidPasswordException(

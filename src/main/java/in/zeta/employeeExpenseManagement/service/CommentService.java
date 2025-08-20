@@ -17,12 +17,17 @@ import java.util.List;
 
 @Service
 public class CommentService {
-    @Autowired
+
     private UserRepository userRepository;
-    @Autowired
     private ExpenseRepository expenseRepository;
-    @Autowired
     private CommentRepository  commentRepository;
+
+    @Autowired
+    public CommentService(UserRepository userRepository, ExpenseRepository expenseRepository, CommentRepository commentRepository) {
+        this.userRepository = userRepository;
+        this.expenseRepository = expenseRepository;
+        this.commentRepository = commentRepository;
+    }
 
     public void addComment(Long expenseId, String userEmail, String commentText) {
 

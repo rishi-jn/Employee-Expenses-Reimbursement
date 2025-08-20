@@ -2,7 +2,8 @@ package in.zeta.employeeExpenseManagement.controller;
 
 import in.zeta.employeeExpenseManagement.dto.AdminSummaryDTO;
 import in.zeta.employeeExpenseManagement.dto.EmployeeSummaryDTO;
-import in.zeta.employeeExpenseManagement.service.SummaryService;
+import in.zeta.employeeExpenseManagement.service.summary.AdminSummaryService;
+import in.zeta.employeeExpenseManagement.service.summary.EmployeeSummaryService;
 import in.zeta.employeeExpenseManagement.utility.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -17,7 +18,8 @@ import java.time.LocalDate;
 @RequiredArgsConstructor
 public class SummaryController {
 
-    private final SummaryService summaryService;
+    private final EmployeeSummaryService employeeSummaryService;
+    private final AdminSummaryService adminSummaryService;
     private final JwtUtil jwtUtil;
 
     @GetMapping("/claims/summary")
@@ -31,7 +33,7 @@ public class SummaryController {
         String token = authHeader.substring(7);
         String userEmail = jwtUtil.extractEmail(token);
 
-        EmployeeSummaryDTO dto = summaryService.getEmployeeSummary(userEmail, startDate, endDate);
+        EmployeeSummaryDTO dto = employeeSummaryService.getSummary(userEmail, startDate, endDate);
         return ResponseEntity.ok(dto);
     }
 
@@ -43,7 +45,7 @@ public class SummaryController {
             @RequestParam(value = "endDate", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
 
-        AdminSummaryDTO dto = summaryService.getAdminSummary(startDate, endDate);
+        AdminSummaryDTO dto = adminSummaryService.getSummary(startDate, endDate);
         return ResponseEntity.ok(dto);
     }
 }

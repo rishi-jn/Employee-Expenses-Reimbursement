@@ -6,6 +6,5 @@ import lombok.Data;
 @Data
 public class ClaimReviewRequest {
     private ExpenseStatus status;
-    private String adminComment;
 }
 
