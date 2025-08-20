@@ -12,6 +12,5 @@ import lombok.NoArgsConstructor;
 @Builder
 public class ClaimReviewRequest {
     private ExpenseStatus status;
-    private String adminComment;
 }
 

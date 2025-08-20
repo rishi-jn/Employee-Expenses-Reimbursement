@@ -3,7 +3,6 @@ package in.zeta.employeeExpenseManagement.controller;
 import in.zeta.employeeExpenseManagement.utility.JwtUtil;
 import in.zeta.employeeExpenseManagement.dto.ClaimResponseDTO;
 import in.zeta.employeeExpenseManagement.dto.ClaimReviewRequest;
-import in.zeta.employeeExpenseManagement.model.Expense;
 import in.zeta.employeeExpenseManagement.service.AdminClaimService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -46,10 +45,10 @@ public class AdminClaimController {
 
     @GetMapping("/{claimId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<ClaimResponseDTO>> getClaimsWithId(
+    public ResponseEntity<ClaimResponseDTO> getClaimsWithId(
             @PathVariable Long claimId
     ) {
-        return ResponseEntity.ok(adminClaimService.getClaimByIdAsList(claimId));
+        return ResponseEntity.ok(adminClaimService.getClaimById(claimId));
     }
 
 }
