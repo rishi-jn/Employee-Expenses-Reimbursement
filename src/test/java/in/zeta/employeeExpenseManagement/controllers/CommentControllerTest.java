@@ -1,4 +1,4 @@
-package in.zeta.employeeExpenseManagement.service.controllers;
+package in.zeta.employeeExpenseManagement.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import in.zeta.employeeExpenseManagement.controller.CommentController;
