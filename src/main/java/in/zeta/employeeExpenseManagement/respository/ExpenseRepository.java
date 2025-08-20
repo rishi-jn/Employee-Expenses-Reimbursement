@@ -66,7 +66,6 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
         """, nativeQuery = true)
         List<TypeBreakdownView> findTypeBreakdownAll(@Param("startDate") LocalDate startDate,
                                                      @Param("endDate") LocalDate endDate);
-
         // Total amount for a user in range
         @Query(value = """
         SELECT COALESCE(SUM(amount),0) FROM expense
