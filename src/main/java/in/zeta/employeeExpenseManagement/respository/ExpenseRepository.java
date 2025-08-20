@@ -18,8 +18,8 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
         SELECT to_char(date, 'YYYY-MM') AS month, COALESCE(SUM(amount),0) AS total
         FROM expense
         WHERE user_email = :email
-          AND (:startDate IS NULL OR date >= :startDate)
-          AND (:endDate IS NULL OR date <= :endDate)
+          AND date >= COALESCE(:startDate, date)
+          AND date <= COALESCE(:endDate, date)
         GROUP BY month
         ORDER BY month
         """, nativeQuery = true)
@@ -32,8 +32,8 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
         SELECT expense_type AS type, COALESCE(SUM(amount),0) AS total, COUNT(*) AS cnt
         FROM expense
         WHERE user_email = :email
-          AND (:startDate IS NULL OR date >= :startDate)
-          AND (:endDate IS NULL OR date <= :endDate)
+          AND date >= COALESCE(:startDate, date)
+          AND date <= COALESCE(:endDate, date)
         GROUP BY expense_type
         """, nativeQuery = true)
     List<Object[]> findTypeBreakdownByUser(@Param("email") String email,
@@ -44,8 +44,8 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     @Query(value = """
         SELECT to_char(date, 'YYYY-MM') AS month, COALESCE(SUM(amount),0) AS total
         FROM expense
-        WHERE (:startDate IS NULL OR date >= :startDate)
-          AND (:endDate IS NULL OR date <= :endDate)
+        WHERE date >= COALESCE(:startDate, date)
+          AND date <= COALESCE(:endDate, date)
         GROUP BY month
         ORDER BY month
         """, nativeQuery = true)
@@ -56,8 +56,8 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     @Query(value = """
         SELECT expense_type AS type, COALESCE(SUM(amount),0) AS total, COUNT(*) AS cnt
         FROM expense
-        WHERE (:startDate IS NULL OR date >= :startDate)
-          AND (:endDate IS NULL OR date <= :endDate)
+        WHERE date >= COALESCE(:startDate, date)
+          AND date <= COALESCE(:endDate, date)
         GROUP BY expense_type
         """, nativeQuery = true)
     List<Object[]> findTypeBreakdownAll(@Param("startDate") LocalDate startDate,
@@ -65,10 +65,11 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     // Total amount for a user in range
     @Query(value = """
-        SELECT COALESCE(SUM(amount),0) FROM expense
+        SELECT COALESCE(SUM(amount),0)
+        FROM expense
         WHERE user_email = :email
-          AND (:startDate IS NULL OR date >= :startDate)
-          AND (:endDate IS NULL OR date <= :endDate)
+          AND date >= COALESCE(:startDate, date)
+          AND date <= COALESCE(:endDate, date)
         """, nativeQuery = true)
     Double findTotalAmountByUser(@Param("email") String email,
                                  @Param("startDate") LocalDate startDate,
@@ -76,9 +77,10 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     // Total amount overall (admin)
     @Query(value = """
-        SELECT COALESCE(SUM(amount),0) FROM expense
-        WHERE (:startDate IS NULL OR date >= :startDate)
-          AND (:endDate IS NULL OR date <= :endDate)
+        SELECT COALESCE(SUM(amount),0)
+        FROM expense
+        WHERE date >= COALESCE(:startDate, date)
+          AND date <= COALESCE(:endDate, date)
         """, nativeQuery = true)
     Double findTotalAmountAll(@Param("startDate") LocalDate startDate,
                               @Param("endDate") LocalDate endDate);
