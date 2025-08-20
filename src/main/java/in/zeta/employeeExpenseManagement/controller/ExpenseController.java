@@ -49,7 +49,8 @@ public class ExpenseController {
     }
 
     @GetMapping("/my/{claimId}")
-    public ResponseEntity<ExpensceResponseDto> getExpenseWithIDAndUserEmail(@PathVariable Long claimId, @RequestHeader("Authorization") String authHeader) {
+    public ResponseEntity<ExpensceResponseDto> getExpenseWithIDAndUserEmail(@PathVariable Long claimId,
+                                                    @RequestHeader("Authorization") String authHeader) {
         String token = authHeader.substring(7);
         String userEmail = jwtUtil.extractEmail(token);
         return ResponseEntity.ok(expenseService.getExpenseByIdAndUserEmail(claimId, userEmail));
