@@ -3,6 +3,7 @@ package in.zeta.employeeExpenseManagement.service;
 import in.zeta.employeeExpenseManagement.dto.*;
 import in.zeta.employeeExpenseManagement.respository.ExpenseRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -10,12 +11,15 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class SummaryService {
 
     private final ExpenseRepository expenseRepository;
 
-    // Employee summary
+    @Autowired
+    public SummaryService(ExpenseRepository expenseRepository) {
+        this.expenseRepository = expenseRepository;
+    }
+
     public EmployeeSummaryDTO getEmployeeSummary(String userEmail, LocalDate startDate, LocalDate endDate) {
         Double total = expenseRepository.findTotalAmountByUser(userEmail, startDate, endDate);
         List<MonthlyTotalDTO> monthly = expenseRepository.findMonthlyTotalsByUser(userEmail, startDate, endDate).stream()
@@ -34,7 +38,6 @@ public class SummaryService {
         return dto;
     }
 
-    // Admin summary
     public AdminSummaryDTO getAdminSummary(LocalDate startDate, LocalDate endDate) {
         Double total = expenseRepository.findTotalAmountAll(startDate, endDate);
         List<MonthlyTotalDTO> monthly = expenseRepository.findMonthlyTotalsAll(startDate, endDate).stream()

@@ -10,6 +10,7 @@ import in.zeta.employeeExpenseManagement.model.User;
 import in.zeta.employeeExpenseManagement.respository.ExpenseRepository;
 import in.zeta.employeeExpenseManagement.respository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -18,11 +19,16 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class AdminClaimService {
 
     private final ExpenseRepository expenseRepository;
     private final UserRepository userRepository;
+
+    @Autowired
+    public AdminClaimService(ExpenseRepository expenseRepository, UserRepository userRepository) {
+        this.expenseRepository = expenseRepository;
+        this.userRepository = userRepository;
+    }
 
     public List<ClaimResponseDTO> getAllClaims() {
         return expenseRepository.findAll().stream()
