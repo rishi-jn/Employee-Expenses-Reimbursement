@@ -3,6 +3,7 @@ package in.zeta.employeeExpenseManagement.service;
 import in.zeta.employeeExpenseManagement.dto.ExpenseRequest;
 import in.zeta.employeeExpenseManagement.enums.ExpenseType;
 import in.zeta.employeeExpenseManagement.exception.ResourceNotFoundException;
+import in.zeta.employeeExpenseManagement.mapper.ExpenseMapper;
 import in.zeta.employeeExpenseManagement.model.User;
 import in.zeta.employeeExpenseManagement.respository.ExpenseRepository;
 import in.zeta.employeeExpenseManagement.respository.UserRepository;
@@ -27,12 +28,14 @@ public class ExpenseServiceTest {
     private  ExpenseRepository expenseRepository;
     @Mock
     private  UserRepository userRepository;
+    private ExpenseMapper expenseMapper;
 
     private ExpenseService expenseService;
 
     @BeforeEach
     public void setUp() {
-        expenseService = new ExpenseService(expenseRepository, userRepository);
+        expenseMapper = new ExpenseMapper();
+        expenseService = new ExpenseService(expenseRepository, userRepository,expenseMapper);
     }
 
     @Test

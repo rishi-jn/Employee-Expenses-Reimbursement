@@ -5,6 +5,8 @@ import in.zeta.employeeExpenseManagement.dto.ClaimReviewRequest;
 import in.zeta.employeeExpenseManagement.enums.ExpenseStatus;
 import in.zeta.employeeExpenseManagement.enums.ExpenseType;
 import in.zeta.employeeExpenseManagement.exception.ResourceNotFoundException;
+import in.zeta.employeeExpenseManagement.mapper.ClaimMapper;
+import in.zeta.employeeExpenseManagement.mapper.UserMapper;
 import in.zeta.employeeExpenseManagement.model.Expense;
 import in.zeta.employeeExpenseManagement.model.User;
 import in.zeta.employeeExpenseManagement.respository.ExpenseRepository;
@@ -31,12 +33,13 @@ public class AdminClaimServiceTest {
     private ExpenseRepository expenseRepository;
     @Mock
     private UserRepository userRepository;
-
+    private  ClaimMapper claimMapper;
     private AdminClaimService adminClaimService;
 
     @BeforeEach
     public void setUp() {
-        adminClaimService = new AdminClaimService(expenseRepository, userRepository);
+        claimMapper = new ClaimMapper(new UserMapper());
+        adminClaimService = new AdminClaimService(expenseRepository, userRepository,claimMapper);
     }
 
     @Test
@@ -97,12 +100,11 @@ public class AdminClaimServiceTest {
         when(expenseRepository.findById(claimId)).thenReturn(Optional.of(expense));
 
         // Act
-        List<ClaimResponseDTO> result = adminClaimService.getClaimByIdAsList(claimId);
+        ClaimResponseDTO result = adminClaimService.getClaimById(claimId);
 
         // Assert
-        assertEquals(1, result.size());
-        assertEquals(claimId, result.get(0).getId());
-        assertEquals(ExpenseType.TRAVEL, result.get(0).getExpenseType());
+        assertEquals(claimId, result.getId());
+        assertEquals(ExpenseType.TRAVEL, result.getExpenseType());
         verify(expenseRepository, times(1)).findById(claimId);
     }
 
@@ -114,7 +116,7 @@ public class AdminClaimServiceTest {
 
         // Act & Assert
         assertThrows(ResourceNotFoundException.class, () -> {
-            adminClaimService.getClaimByIdAsList(claimId);
+            adminClaimService.getClaimById(claimId);
         });
         verify(expenseRepository, times(1)).findById(claimId);
     }

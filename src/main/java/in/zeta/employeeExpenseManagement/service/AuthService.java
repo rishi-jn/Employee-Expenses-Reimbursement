@@ -1,5 +1,6 @@
 package in.zeta.employeeExpenseManagement.service;
 
+import in.zeta.employeeExpenseManagement.token.JwtTokenProvider;
 import in.zeta.employeeExpenseManagement.utility.JwtUtil;
 import in.zeta.employeeExpenseManagement.dto.AuthResponse;
 import in.zeta.employeeExpenseManagement.dto.LoginRequest;
@@ -17,13 +18,13 @@ public class AuthService {
 
     private UserRepository userRepo;
     private PasswordEncoder encoder;
-    private JwtUtil jwtUtil;
+    private JwtTokenProvider jwtTokenProvider;
 
     @Autowired
-    public AuthService(UserRepository userRepo, PasswordEncoder encoder, JwtUtil jwtUtil) {
+    public AuthService(UserRepository userRepo, PasswordEncoder encoder, JwtTokenProvider jwtTokenProvider) {
         this.userRepo = userRepo;
         this.encoder = encoder;
-        this.jwtUtil = jwtUtil;
+        this.jwtTokenProvider = jwtTokenProvider;
     }
 
     public void register(RegisterRequest request) {
@@ -46,7 +47,7 @@ public class AuthService {
             throw new BadCredentialsException("Invalid password");
         }
 
-        String token = jwtUtil.generateToken(user.getEmail());
+        String token = jwtTokenProvider.generateToken(user.getEmail());
         return new AuthResponse(token);
     }
 

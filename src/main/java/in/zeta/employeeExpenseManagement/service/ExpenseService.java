@@ -5,6 +5,7 @@ import in.zeta.employeeExpenseManagement.dto.ExpenseRequest;
 import in.zeta.employeeExpenseManagement.dto.UserDTO;
 import in.zeta.employeeExpenseManagement.enums.ExpenseStatus;
 import in.zeta.employeeExpenseManagement.exception.ResourceNotFoundException;
+import in.zeta.employeeExpenseManagement.mapper.ExpenseMapper;
 import in.zeta.employeeExpenseManagement.model.Expense;
 import in.zeta.employeeExpenseManagement.model.User;
 import in.zeta.employeeExpenseManagement.respository.ExpenseRepository;
@@ -23,18 +24,20 @@ public class ExpenseService {
 
     private final ExpenseRepository expenseRepository;
     private final UserRepository userRepository;
+    private final ExpenseMapper expenseMapper;
 
     @Autowired
-    public ExpenseService(ExpenseRepository expenseRepository, UserRepository userRepository) {
+    public ExpenseService(ExpenseRepository expenseRepository, UserRepository userRepository,ExpenseMapper expenseMapper) {
         this.expenseRepository = expenseRepository;
         this.userRepository = userRepository;
+        this.expenseMapper = expenseMapper;
     }
 
     public List<ExpensceResponseDto> getUserExpenses(String userEmail) {
         log.info("Fetching expenses for user: {}", userEmail);
         List<Expense> expenses = expenseRepository.findByUserEmail(userEmail);
 
-        return expenses.stream().map(this::convertToExpenseResponseDto).toList();
+        return expenses.stream().map(expenseMapper::toDto).toList();
     }
 
     public ExpensceResponseDto getExpenseByIdAndUserEmail(Long id, String userEmail) {
@@ -44,7 +47,7 @@ public class ExpenseService {
             throw new ResourceNotFoundException("Expense not found with id: " + id + " for user: " + userEmail);
         }
 
-        return convertToExpenseResponseDto(expense);
+        return expenseMapper.toDto(expense);
     }
 
     @Transactional
@@ -71,7 +74,7 @@ public class ExpenseService {
 
         Expense savedExpense = expenseRepository.save(expense);
 
-        return convertToExpenseResponseDto(savedExpense);
+        return expenseMapper.toDto(savedExpense);
     }
 
     @Transactional
@@ -83,18 +86,5 @@ public class ExpenseService {
 
         expense.setStatus(status);
         return expenseRepository.save(expense);
-    }
-
-    private ExpensceResponseDto convertToExpenseResponseDto(Expense expense) {
-        return ExpensceResponseDto.builder()
-                .id(expense.getId())
-                .description(expense.getDescription())
-                .userEmail(expense.getUserEmail())
-                .amount(expense.getAmount())
-                .date(expense.getDate())
-                .expenseType(expense.getExpenseType())
-                .receiptPath(expense.getReceiptPath())
-                .status(expense.getStatus())
-                .build();
     }
 }

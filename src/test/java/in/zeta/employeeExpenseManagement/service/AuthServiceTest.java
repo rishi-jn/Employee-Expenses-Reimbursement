@@ -6,6 +6,7 @@ import in.zeta.employeeExpenseManagement.dto.RegisterRequest;
 import in.zeta.employeeExpenseManagement.enums.Role;
 import in.zeta.employeeExpenseManagement.model.User;
 import in.zeta.employeeExpenseManagement.respository.UserRepository;
+import in.zeta.employeeExpenseManagement.token.JwtTokenProvider;
 import in.zeta.employeeExpenseManagement.utility.JwtUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,7 @@ public class AuthServiceTest {
     @Mock
     private PasswordEncoder encoder;
     @Mock
-    private JwtUtil jwtUtil;
+    private JwtTokenProvider jwtUtil;
 
     private AuthService authService;
 
