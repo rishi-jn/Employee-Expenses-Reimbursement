@@ -1,14 +1,30 @@
 version: '3.9'
 
 services:
-  EmployeeExpensesReimbursementApp_db:
-    image: postgres:14.1
+  postgres:
+    image: postgres:14
+    container_name: employee-expenses-db
     restart: always
     ports:
       - "15454:5432"
     environment:
-      POSTGRES_DB: postgres
+      POSTGRES_DB: employee_expenses_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: root
     volumes:
       - ./src/main/db/sql.migrations/:/docker-entrypoint-initdb.d/
+
+  backend:
+    container_name: employee-expenses-backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/employee_expenses_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - postgres
