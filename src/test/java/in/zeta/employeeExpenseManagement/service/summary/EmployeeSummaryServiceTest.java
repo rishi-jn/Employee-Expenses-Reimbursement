@@ -116,23 +116,23 @@ public class EmployeeSummaryServiceTest {
                 new TypeBreakdownDTO("TRAVEL", 800.0,1L)
         );
 
-        when(expenseRepository.findTotalAmountByUser("",start, end)).thenReturn(totalAmount);
-        when(expenseRepository.findMonthlyTotalsByUser("",start, end)).thenReturn(monthlyTotalsRaw);
-        when(expenseRepository.findTypeBreakdownByUser("",start, end)).thenReturn(typeBreakdownRaw);
+        when(expenseRepository.findTotalAmountByUser("",start, end,"")).thenReturn(totalAmount);
+        when(expenseRepository.findMonthlyTotalsByUser("",start, end,"")).thenReturn(monthlyTotalsRaw);
+        when(expenseRepository.findTypeBreakdownByUser("",start, end,"")).thenReturn(typeBreakdownRaw);
 
         when(mapper.toMonthlyTotals(monthlyTotalsRaw)).thenReturn(monthlyTotals);
         when(mapper.toTypeBreakdown(typeBreakdownRaw)).thenReturn(typeBreakdown);
 
-        EmployeeSummaryDTO result = employeeSummaryService.getSummary("",start, end);
+        EmployeeSummaryDTO result = employeeSummaryService.getSummary("",start, end,"");
 
         assertNotNull(result);
         assertEquals(totalAmount, result.getTotalAmount());
         assertEquals(monthlyTotals, result.getMonthlyTotals());
         assertEquals(typeBreakdown, result.getTypeBreakdown());
 
-        verify(expenseRepository).findTotalAmountByUser("",start, end);
-        verify(expenseRepository).findMonthlyTotalsByUser("",start, end);
-        verify(expenseRepository).findTypeBreakdownByUser("",start, end);
+        verify(expenseRepository).findTotalAmountByUser("",start, end,"");
+        verify(expenseRepository).findMonthlyTotalsByUser("",start, end,"");
+        verify(expenseRepository).findTypeBreakdownByUser("",start, end,"");
         verify(mapper).toMonthlyTotals(monthlyTotalsRaw);
         verify(mapper).toTypeBreakdown(typeBreakdownRaw);
     }
@@ -142,14 +142,14 @@ public class EmployeeSummaryServiceTest {
         LocalDate start = LocalDate.of(2023, 1, 1);
         LocalDate end = LocalDate.of(2023, 12, 31);
 
-        when(expenseRepository.findTotalAmountByUser("",start, end)).thenReturn(null);
-        when(expenseRepository.findMonthlyTotalsByUser("",start, end)).thenReturn(Collections.emptyList());
-        when(expenseRepository.findTypeBreakdownByUser("",start, end)).thenReturn(Collections.emptyList());
+        when(expenseRepository.findTotalAmountByUser("",start, end,"")).thenReturn(null);
+        when(expenseRepository.findMonthlyTotalsByUser("",start, end,"")).thenReturn(Collections.emptyList());
+        when(expenseRepository.findTypeBreakdownByUser("",start, end,"")).thenReturn(Collections.emptyList());
 
         when(mapper.toMonthlyTotals(any())).thenReturn(Collections.emptyList());
         when(mapper.toTypeBreakdown(any())).thenReturn(Collections.emptyList());
 
-        EmployeeSummaryDTO result = employeeSummaryService.getSummary("",start, end);
+        EmployeeSummaryDTO result = employeeSummaryService.getSummary("",start, end,"");
 
         assertNotNull(result);
         assertEquals(0.0, result.getTotalAmount());
