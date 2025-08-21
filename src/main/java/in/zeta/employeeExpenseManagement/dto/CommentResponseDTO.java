@@ -16,6 +16,7 @@ public class CommentResponseDTO {
     private Long id;
     private String text;
     private String userEmail;
+    private String userName;
     private Role role;
     private Date createdAt;
 }

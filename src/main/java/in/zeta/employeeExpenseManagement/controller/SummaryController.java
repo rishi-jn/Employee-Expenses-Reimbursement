@@ -28,12 +28,14 @@ public class SummaryController {
             @RequestParam(value = "startDate", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(value = "endDate", required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            @RequestParam(value="expenseType", required = false) String expenseType
+            ) {
 
         String token = authHeader.substring(7);
         String userEmail = jwtUtil.extractEmail(token);
 
-        EmployeeSummaryDTO dto = employeeSummaryService.getSummary(userEmail, startDate, endDate);
+        EmployeeSummaryDTO dto = employeeSummaryService.getSummary(userEmail, startDate, endDate,expenseType);
         return ResponseEntity.ok(dto);
     }
 

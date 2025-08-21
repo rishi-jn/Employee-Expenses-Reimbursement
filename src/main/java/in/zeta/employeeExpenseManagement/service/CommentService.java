@@ -66,6 +66,7 @@ public class CommentService {
                         .id(comment.getId())
                         .text(comment.getText())
                         .createdAt(comment.getCreatedAt())
+                        .userName(comment.getUser().getFirstName()+" "+comment.getUser().getLastName())
                         .userEmail(comment.getUser().getEmail())
                         .role(comment.getUserRole())
                         .build())
