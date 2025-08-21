@@ -1,13 +1,12 @@
 package in.zeta.employeeExpenseManagement.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import in.zeta.employeeExpenseManagement.enums.Role;
-import in.zeta.employeeExpenseManagement.service.AuthService;
+import in.zeta.employeeExpenseManagement.controller.AuthController;
 import in.zeta.employeeExpenseManagement.dto.AuthResponse;
 import in.zeta.employeeExpenseManagement.dto.LoginRequest;
 import in.zeta.employeeExpenseManagement.dto.RegisterRequest;
-import in.zeta.employeeExpenseManagement.controller.AuthController;
-
+import in.zeta.employeeExpenseManagement.service.AuthService;
+import in.zeta.employeeExpenseManagement.util.CommonObjectUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,6 +16,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -42,15 +42,8 @@ public class AuthControllerTest {
     }
 
     @Test
-    void testRegister() throws Exception {
-        RegisterRequest request = RegisterRequest.builder()
-                .firstName("John")
-                .lastName("Doe")
-                .email("john.doe@example.com")
-                .password("password123")
-                .employeeId("EMP001")
-                .role(Role.EMPLOYEE)
-                .build();
+    void testRegister_success() throws Exception {
+        RegisterRequest request = CommonObjectUtils.getDefaultRegisterRequest();
 
         Mockito.doNothing().when(authService).register(Mockito.any(RegisterRequest.class));
 
@@ -64,8 +57,8 @@ public class AuthControllerTest {
     }
 
     @Test
-    void testLogin() throws Exception {
-        LoginRequest request = new LoginRequest("john.doe@example.com", "password123");
+    void testLogin_success() throws Exception {
+        LoginRequest request = CommonObjectUtils.getDefaultLoginRequest();
 
         AuthResponse mockResponse = new AuthResponse("mockToken");
         Mockito.when(authService.login(Mockito.any(LoginRequest.class))).thenReturn(mockResponse);

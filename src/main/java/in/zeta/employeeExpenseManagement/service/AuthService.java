@@ -1,13 +1,12 @@
 package in.zeta.employeeExpenseManagement.service;
 
-import in.zeta.employeeExpenseManagement.token.JwtTokenProvider;
-import in.zeta.employeeExpenseManagement.utility.JwtUtil;
 import in.zeta.employeeExpenseManagement.dto.AuthResponse;
 import in.zeta.employeeExpenseManagement.dto.LoginRequest;
 import in.zeta.employeeExpenseManagement.dto.RegisterRequest;
 import in.zeta.employeeExpenseManagement.exception.InvalidPasswordException;
 import in.zeta.employeeExpenseManagement.model.User;
 import in.zeta.employeeExpenseManagement.respository.UserRepository;
+import in.zeta.employeeExpenseManagement.token.JwtTokenProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
