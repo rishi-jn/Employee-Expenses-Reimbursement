@@ -6,7 +6,6 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import in.zeta.employeeExpenseManagement.controller.ExpenseController;
 import in.zeta.employeeExpenseManagement.dto.ExpensceResponseDto;
 import in.zeta.employeeExpenseManagement.dto.ExpenseRequest;
-import in.zeta.employeeExpenseManagement.enums.ExpenseType;
 import in.zeta.employeeExpenseManagement.service.CloudinaryService;
 import in.zeta.employeeExpenseManagement.service.ExpenseService;
 import in.zeta.employeeExpenseManagement.util.CommonObjectUtils;
@@ -26,8 +25,10 @@ import java.util.List;
 
 import static in.zeta.employeeExpenseManagement.util.CommonObjectUtils.JWT_TOKEN;
 import static in.zeta.employeeExpenseManagement.util.CommonObjectUtils.RECEIPT_URL;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ExtendWith(SpringExtension.class)
 public class ExpenseControllerTest {

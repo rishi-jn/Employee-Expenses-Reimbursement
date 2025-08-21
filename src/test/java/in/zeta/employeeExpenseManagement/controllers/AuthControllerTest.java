@@ -1,13 +1,11 @@
 package in.zeta.employeeExpenseManagement.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import in.zeta.employeeExpenseManagement.enums.Role;
-import in.zeta.employeeExpenseManagement.service.AuthService;
+import in.zeta.employeeExpenseManagement.controller.AuthController;
 import in.zeta.employeeExpenseManagement.dto.AuthResponse;
 import in.zeta.employeeExpenseManagement.dto.LoginRequest;
 import in.zeta.employeeExpenseManagement.dto.RegisterRequest;
-import in.zeta.employeeExpenseManagement.controller.AuthController;
-
+import in.zeta.employeeExpenseManagement.service.AuthService;
 import in.zeta.employeeExpenseManagement.util.CommonObjectUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +16,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;

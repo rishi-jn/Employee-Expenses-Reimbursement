@@ -1,7 +1,6 @@
 package in.zeta.employeeExpenseManagement.service;
 
 import in.zeta.employeeExpenseManagement.dto.UserDTO;
-import in.zeta.employeeExpenseManagement.enums.Role;
 import in.zeta.employeeExpenseManagement.model.User;
 import in.zeta.employeeExpenseManagement.util.CommonObjectUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,8 +12,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-
-import java.util.UUID;
 
 import static org.hibernate.validator.internal.util.Contracts.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -3,7 +3,6 @@ package in.zeta.employeeExpenseManagement.service;
 import in.zeta.employeeExpenseManagement.dto.AuthResponse;
 import in.zeta.employeeExpenseManagement.dto.LoginRequest;
 import in.zeta.employeeExpenseManagement.dto.RegisterRequest;
-import in.zeta.employeeExpenseManagement.enums.Role;
 import in.zeta.employeeExpenseManagement.model.User;
 import in.zeta.employeeExpenseManagement.respository.UserRepository;
 import in.zeta.employeeExpenseManagement.token.JwtTokenProvider;

@@ -2,7 +2,6 @@ package in.zeta.employeeExpenseManagement.service;
 
 import in.zeta.employeeExpenseManagement.dto.ExpensceResponseDto;
 import in.zeta.employeeExpenseManagement.dto.ExpenseRequest;
-import in.zeta.employeeExpenseManagement.dto.UserDTO;
 import in.zeta.employeeExpenseManagement.enums.ExpenseStatus;
 import in.zeta.employeeExpenseManagement.exception.ResourceNotFoundException;
 import in.zeta.employeeExpenseManagement.mapper.ExpenseMapper;
@@ -10,13 +9,12 @@ import in.zeta.employeeExpenseManagement.model.Expense;
 import in.zeta.employeeExpenseManagement.model.User;
 import in.zeta.employeeExpenseManagement.respository.ExpenseRepository;
 import in.zeta.employeeExpenseManagement.respository.UserRepository;
-import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
