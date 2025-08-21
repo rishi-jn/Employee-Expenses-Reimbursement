@@ -65,18 +65,19 @@ public class SummaryControllerTest {
                 .build();
 
         Mockito.when(jwtUtil.extractEmail(token)).thenReturn(userEmail);
-        Mockito.when(employeeSummaryService.getSummary(userEmail, startDate, endDate))
+        Mockito.when(employeeSummaryService.getSummary(userEmail, startDate, endDate,""))
                 .thenReturn(dto);
 
         mockMvc.perform(get("/claims/summary")
                         .header("Authorization", "Bearer " + token)
                         .param("startDate", startDate.toString())
-                        .param("endDate", endDate.toString()))
+                        .param("endDate", endDate.toString())
+                        .param("expenseType", ""))
                 .andExpect(status().isOk())
                 .andExpect(content().json(objectMapper.writeValueAsString(dto)));
 
         Mockito.verify(jwtUtil).extractEmail(token);
-        Mockito.verify(employeeSummaryService).getSummary(userEmail, startDate, endDate);
+        Mockito.verify(employeeSummaryService).getSummary(userEmail, startDate, endDate,"");
     }
 
     @Test
