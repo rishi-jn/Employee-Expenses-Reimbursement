@@ -3,6 +3,7 @@ package in.zeta.employeeExpenseManagement.service;
 import in.zeta.employeeExpenseManagement.dto.UserDTO;
 import in.zeta.employeeExpenseManagement.enums.Role;
 import in.zeta.employeeExpenseManagement.model.User;
+import in.zeta.employeeExpenseManagement.util.CommonObjectUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,27 +39,20 @@ public class UserServiceTest {
     }
 
     @Test
-    public void testGetCurrentUser() {
-        UUID userId = UUID.randomUUID();
-        User mockUser = new User();
-        mockUser.setId(userId);
-        mockUser.setFirstName("John");
-        mockUser.setLastName("Doe");
-        mockUser.setEmail("john@gmail.com");
-        mockUser.setEmployeeId("EMP123");
-        mockUser.setRole(Role.EMPLOYEE);
+    public void testGetCurrentUser_success() {
+        User mockUser = CommonObjectUtils.getDefaultUser();
 
         when(authentication.getPrincipal()).thenReturn(mockUser);
 
         UserDTO currentUser = userService.getCurrentUser();
 
         assertNotNull(currentUser);
-        assertEquals(userId, currentUser.getId());
-        assertEquals("John", currentUser.getFirstName());
-        assertEquals("Doe", currentUser.getLastName());
-        assertEquals("john@gmail.com", currentUser.getEmail());
-        assertEquals("EMP123", currentUser.getEmployeeId());
-        assertEquals(Role.EMPLOYEE, currentUser.getRole());
+        assertEquals(mockUser.getId(), currentUser.getId());
+        assertEquals(mockUser.getFirstName(), currentUser.getFirstName());
+        assertEquals(mockUser.getLastName(), currentUser.getLastName());
+        assertEquals(mockUser.getEmail(), currentUser.getEmail());
+        assertEquals(mockUser.getEmployeeId(), currentUser.getEmployeeId());
+        assertEquals(mockUser.getRole(), currentUser.getRole());
     }
     @Test
     public void testGetCurrentUserWhenNoUserAuthenticated() {

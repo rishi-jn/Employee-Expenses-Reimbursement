@@ -1,12 +1,15 @@
 package in.zeta.employeeExpenseManagement.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import in.zeta.employeeExpenseManagement.controller.ExpenseController;
 import in.zeta.employeeExpenseManagement.dto.ExpensceResponseDto;
 import in.zeta.employeeExpenseManagement.dto.ExpenseRequest;
 import in.zeta.employeeExpenseManagement.enums.ExpenseType;
 import in.zeta.employeeExpenseManagement.service.CloudinaryService;
 import in.zeta.employeeExpenseManagement.service.ExpenseService;
+import in.zeta.employeeExpenseManagement.util.CommonObjectUtils;
 import in.zeta.employeeExpenseManagement.utility.JwtUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +24,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
 
+import static in.zeta.employeeExpenseManagement.util.CommonObjectUtils.JWT_TOKEN;
+import static in.zeta.employeeExpenseManagement.util.CommonObjectUtils.RECEIPT_URL;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -44,26 +49,14 @@ public class ExpenseControllerTest {
         ExpenseController expenseController = new ExpenseController(expenseService, cloudinaryService, jwtUtil);
         mockMvc = MockMvcBuilders.standaloneSetup(expenseController).build();
         objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
+        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     }
 
     @Test
     void testAddExpenseWithReceipt_Success() throws Exception {
-        String token = "jwt.token";
-        String userEmail = "employee@example.com";
-        String receiptUrl = "http://cloudinary.com/receipt.png";
-        ExpenseRequest request = ExpenseRequest.builder()
-                .amount(1000.0)
-                .description("Travel expense")
-                .expenseType(ExpenseType.TRAVEL)
-                .build();
-        ExpensceResponseDto response = ExpensceResponseDto.builder()
-                .id(1L)
-                .amount(1000.0)
-                .description("Travel expense")
-                .expenseType(ExpenseType.TRAVEL)
-                .receiptPath(receiptUrl)
-                .userEmail(userEmail)
-                .build();
+        ExpenseRequest request = CommonObjectUtils.getDefaultExpenseRequest();
+        ExpensceResponseDto response = CommonObjectUtils.getDefaultExpenseResponseDto();
         MockMultipartFile requestPart = new MockMultipartFile(
                 "expense", "", "application/json",
                 objectMapper.writeValueAsBytes(request)
@@ -71,30 +64,28 @@ public class ExpenseControllerTest {
         MockMultipartFile filePart = new MockMultipartFile(
                 "file", "receipt.png", "image/png", "dummy image content".getBytes()
         );
-        Mockito.when(jwtUtil.extractEmail(token)).thenReturn(userEmail);
-        Mockito.when(cloudinaryService.uploadFile(filePart)).thenReturn(receiptUrl);
-        Mockito.when(expenseService.addExpenseWithReceipt(request, userEmail, receiptUrl))
+
+        Mockito.when(jwtUtil.extractEmail(JWT_TOKEN)).thenReturn(response.getUserEmail());
+        Mockito.when(cloudinaryService.uploadFile(filePart)).thenReturn(RECEIPT_URL);
+        Mockito.when(expenseService.addExpenseWithReceipt(request, response.getUserEmail(), RECEIPT_URL))
                 .thenReturn(response);
+
         mockMvc.perform(multipart("/claim/add")
                         .file(requestPart)
                         .file(filePart)
-                        .header("Authorization", "Bearer " + token)
+                        .header("Authorization", "Bearer " + JWT_TOKEN)
                         .contentType(MediaType.MULTIPART_FORM_DATA))
                 .andExpect(status().isOk())
                 .andExpect(content().json(objectMapper.writeValueAsString(response)));
-        Mockito.verify(jwtUtil).extractEmail(token);
+
+        Mockito.verify(jwtUtil).extractEmail(JWT_TOKEN);
         Mockito.verify(cloudinaryService).uploadFile(filePart);
-        Mockito.verify(expenseService).addExpenseWithReceipt(request, userEmail, receiptUrl);
+        Mockito.verify(expenseService).addExpenseWithReceipt(request, response.getUserEmail(), RECEIPT_URL);
     }
 
     @Test
     void testAddExpenseWithReceipt_Failure() throws Exception {
-        String token = "jwt.token";
-        ExpenseRequest request = ExpenseRequest.builder()
-                .amount(500.0)
-                .description("Food expense")
-                .expenseType(ExpenseType.MEALS)
-                .build();
+        ExpenseRequest request = CommonObjectUtils.getDefaultExpenseRequest();
         MockMultipartFile requestPart = new MockMultipartFile(
                 "expense", "", "application/json",
                 objectMapper.writeValueAsBytes(request)
@@ -102,11 +93,12 @@ public class ExpenseControllerTest {
         MockMultipartFile filePart = new MockMultipartFile(
                 "file", "receipt.png", "image/png", "dummy image content".getBytes()
         );
-        Mockito.when(jwtUtil.extractEmail(token)).thenThrow(new RuntimeException("Invalid token"));
+
+        Mockito.when(jwtUtil.extractEmail(JWT_TOKEN)).thenThrow(new RuntimeException("Invalid token"));
         mockMvc.perform(multipart("/claim/add")
                         .file(requestPart)
                         .file(filePart)
-                        .header("Authorization", "Bearer " + token)
+                        .header("Authorization", "Bearer " + JWT_TOKEN)
                         .contentType(MediaType.MULTIPART_FORM_DATA))
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Error: Invalid token")));
@@ -114,42 +106,29 @@ public class ExpenseControllerTest {
 
     @Test
     void testGetExpenses() throws Exception {
-        String token = "jwt.token";
-        String userEmail = "employee@example.com";
-        ExpensceResponseDto dto = ExpensceResponseDto.builder()
-                .id(1L)
-                .amount(1200.0)
-                .description("Hotel stay")
-                .expenseType(ExpenseType.TRAVEL)
-                .userEmail(userEmail)
-                .build();
-        Mockito.when(jwtUtil.extractEmail(token)).thenReturn(userEmail);
-        Mockito.when(expenseService.getUserExpenses(userEmail)).thenReturn(List.of(dto));
+        ExpensceResponseDto dto = CommonObjectUtils.getDefaultExpenseResponseDto();
+
+        Mockito.when(jwtUtil.extractEmail(JWT_TOKEN)).thenReturn(dto.getUserEmail());
+        Mockito.when(expenseService.getUserExpenses(dto.getUserEmail())).thenReturn(List.of(dto));
         mockMvc.perform(get("/claim/getAll")
-                        .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + JWT_TOKEN))
                 .andExpect(status().isOk())
                 .andExpect(content().json(objectMapper.writeValueAsString(List.of(dto))));
-        Mockito.verify(expenseService).getUserExpenses(userEmail);
+
+        Mockito.verify(expenseService).getUserExpenses(dto.getUserEmail());
     }
 
     @Test
     void testGetExpenseWithIDAndUserEmail() throws Exception {
-        String token = "jwt.token";
-        String userEmail = "employee@example.com";
         Long claimId = 10L;
-        ExpensceResponseDto dto = ExpensceResponseDto.builder()
-                .id(claimId)
-                .amount(1500.0)
-                .description("Conference ticket")
-                .expenseType(ExpenseType.TRAVEL)
-                .userEmail(userEmail)
-                .build();
-        Mockito.when(jwtUtil.extractEmail(token)).thenReturn(userEmail);
-        Mockito.when(expenseService.getExpenseByIdAndUserEmail(claimId, userEmail)).thenReturn(dto);
+        ExpensceResponseDto dto = CommonObjectUtils.getDefaultExpenseResponseDto();
+
+        Mockito.when(jwtUtil.extractEmail(JWT_TOKEN)).thenReturn(dto.getUserEmail());
+        Mockito.when(expenseService.getExpenseByIdAndUserEmail(claimId, dto.getUserEmail())).thenReturn(dto);
         mockMvc.perform(get("/claim/my/{claimId}", claimId)
-                        .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + JWT_TOKEN))
                 .andExpect(status().isOk())
                 .andExpect(content().json(objectMapper.writeValueAsString(dto)));
-        Mockito.verify(expenseService).getExpenseByIdAndUserEmail(claimId, userEmail);
+        Mockito.verify(expenseService).getExpenseByIdAndUserEmail(claimId, dto.getUserEmail());
     }
 }

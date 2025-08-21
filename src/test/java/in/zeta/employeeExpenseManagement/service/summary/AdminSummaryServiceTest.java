@@ -7,6 +7,7 @@ import in.zeta.employeeExpenseManagement.mapper.SummaryMapper;
 import in.zeta.employeeExpenseManagement.projection.MonthlyTotalView;
 import in.zeta.employeeExpenseManagement.projection.TypeBreakdownView;
 import in.zeta.employeeExpenseManagement.respository.ExpenseRepository;
+import in.zeta.employeeExpenseManagement.util.CommonObjectUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,7 +15,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -36,80 +36,13 @@ public class AdminSummaryServiceTest {
 
     @Test
     public void testGetSummary_WithData() {
-        LocalDate start = LocalDate.of(2023, 1, 1);
-        LocalDate end = LocalDate.of(2023, 12, 31);
-
+        LocalDate start = CommonObjectUtils.START_DATE;
+        LocalDate end = CommonObjectUtils.END_DATE;
         Double totalAmount = 1500.0;
-
-        List<MonthlyTotalView> monthlyTotalsRaw = Arrays.asList(
-                new MonthlyTotalView() {
-                    @Override
-                    public String getMonth() {
-                        return "2023-01";
-                    }
-
-                    @Override
-                    public Double getTotal() {
-                        return 100.0;
-                    }
-                },
-                new MonthlyTotalView() {
-                    @Override
-                    public String getMonth() {
-                        return "2023-02";
-                    }
-
-                    @Override
-                    public Double getTotal() {
-                        return 200.0;
-                    }
-                }
-        );
-
-        List<MonthlyTotalDTO> monthlyTotals = Arrays.asList(
-                new MonthlyTotalDTO("2023-01", 500.0),
-                new MonthlyTotalDTO("2023-02", 1000.0)
-        );
-
-        List<TypeBreakdownView> typeBreakdownRaw = Arrays.asList(
-                new TypeBreakdownView() {
-                    @Override
-                    public String getType() {
-                        return "FOOD";
-                    }
-
-                    @Override
-                    public Double getTotal() {
-                        return 700.0;
-                    }
-
-                    @Override
-                    public Long getCnt() {
-                        return 1L;
-                    }
-                },
-                new TypeBreakdownView() {
-                    @Override
-                    public String getType() {
-                        return "TRAVEL";
-                    }
-
-                    @Override
-                    public Double getTotal() {
-                        return 800.0;
-                    }
-
-                    @Override
-                    public Long getCnt() {
-                        return 1L;
-                    }
-                }
-        );
-
-        List<TypeBreakdownDTO> typeBreakdown = Arrays.asList(
-                new TypeBreakdownDTO("FOOD", 700.0,1L),
-                new TypeBreakdownDTO("TRAVEL", 800.0,1L)
-        );
+        List<MonthlyTotalView> monthlyTotalsRaw = CommonObjectUtils.getMonthlyTotalViews();
+        List<MonthlyTotalDTO> monthlyTotals = CommonObjectUtils.getMonthlyTotalDTOs();
+        List<TypeBreakdownView> typeBreakdownRaw = CommonObjectUtils.getTypeBreakdownViews();
+        List<TypeBreakdownDTO> typeBreakdown = CommonObjectUtils.getTypeBreakdownDTOs();
 
         when(expenseRepository.findTotalAmountAll(start, end)).thenReturn(totalAmount);
         when(expenseRepository.findMonthlyTotalsAll(start, end)).thenReturn(monthlyTotalsRaw);
@@ -134,8 +67,8 @@ public class AdminSummaryServiceTest {
 
     @Test
     public void testGetSummary_WithNullTotal() {
-        LocalDate start = LocalDate.of(2023, 1, 1);
-        LocalDate end = LocalDate.of(2023, 12, 31);
+        LocalDate start = CommonObjectUtils.START_DATE;
+        LocalDate end = CommonObjectUtils.END_DATE;
 
         when(expenseRepository.findTotalAmountAll(start, end)).thenReturn(null);
         when(expenseRepository.findMonthlyTotalsAll(start, end)).thenReturn(Collections.emptyList());

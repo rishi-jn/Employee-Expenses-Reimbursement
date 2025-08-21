@@ -7,6 +7,7 @@ import in.zeta.employeeExpenseManagement.mapper.ExpenseMapper;
 import in.zeta.employeeExpenseManagement.model.User;
 import in.zeta.employeeExpenseManagement.respository.ExpenseRepository;
 import in.zeta.employeeExpenseManagement.respository.UserRepository;
+import in.zeta.employeeExpenseManagement.util.CommonObjectUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -17,8 +18,12 @@ import in.zeta.employeeExpenseManagement.model.Expense;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
+import static in.zeta.employeeExpenseManagement.util.CommonObjectUtils.DUMMY_EMAIL;
+import static in.zeta.employeeExpenseManagement.util.CommonObjectUtils.RECEIPT_URL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -39,73 +44,45 @@ public class ExpenseServiceTest {
     }
 
     @Test
-    public void testGetUserExpenses() {
-        String userEmail = "test@example.com";
-        Expense expense1 = Expense.builder()
-                .id(1L)
-                .description("Test Expense 1")
-                .userEmail(userEmail)
-                .amount(100.0)
-                .date(LocalDate.now())
-                .expenseType(ExpenseType.ENTERTAINMENT)
-                .status(ExpenseStatus.PENDING)
-                .build();
-        Expense expense2 = Expense.builder()
-                .id(2L)
-                .description("Test Expense 2")
-                .userEmail(userEmail)
-                .amount(200.0)
-                .date(LocalDate.now())
-                .expenseType(ExpenseType.MEALS)
-                .status(ExpenseStatus.APPROVED)
-                .build();
-
+    public void testGetUserExpenses_success() {
+        Expense expense1 = CommonObjectUtils.getDefualtExpense1();
+        Expense expense2 = CommonObjectUtils.getDefualtExpense2();
         List<Expense> mockExpenses = List.of(expense1, expense2);
 
-        when(expenseRepository.findByUserEmail(userEmail)).thenReturn(mockExpenses);
+        when(expenseRepository.findByUserEmail(expense1.getUserEmail())).thenReturn(mockExpenses);
 
-        List<ExpensceResponseDto> result = expenseService.getUserExpenses(userEmail);
+        List<ExpensceResponseDto> result = expenseService.getUserExpenses(expense1.getUserEmail());
 
-        verify(expenseRepository).findByUserEmail(userEmail);
+        verify(expenseRepository).findByUserEmail(expense1.getUserEmail());
+
         assertEquals(2, result.size());
-
         ExpensceResponseDto dto1 = result.get(0);
-        assertEquals(1L, dto1.getId());
-        assertEquals("Test Expense 1", dto1.getDescription());
-        assertEquals(userEmail, dto1.getUserEmail());
-        assertEquals(100.0, dto1.getAmount());
-        assertEquals(ExpenseStatus.PENDING, dto1.getStatus());
+        assertEquals(expense1.getId(), dto1.getId());
+        assertEquals(expense1.getDescription(), dto1.getDescription());
+        assertEquals(expense1.getUserEmail(), dto1.getUserEmail());
+        assertEquals(expense1.getAmount(), dto1.getAmount());
+        assertEquals(expense1.getStatus(), dto1.getStatus());
 
         ExpensceResponseDto dto2 = result.get(1);
-        assertEquals(2L, dto2.getId());
-        assertEquals("Test Expense 2", dto2.getDescription());
-        assertEquals(200.0, dto2.getAmount());
-        assertEquals(ExpenseStatus.APPROVED, dto2.getStatus());
+        assertEquals(expense2.getId(), dto2.getId());
+        assertEquals(expense2.getDescription(), dto2.getDescription());
+        assertEquals(expense2.getAmount(), dto2.getAmount());
+        assertEquals(expense2.getStatus(), dto2.getStatus());
     }
 
     @Test
     public void testGetExpenseByIdAndUserEmail() {
-        Long expenseId = 1L;
-        String userEmail = "test@example.com";
-        Expense expense = Expense.builder()
-                .id(expenseId)
-                .description("Test Expense")
-                .userEmail(userEmail)
-                .amount(100.0)
-                .date(LocalDate.now())
-                .expenseType(ExpenseType.ENTERTAINMENT)
-                .status(ExpenseStatus.PENDING)
-                .build();
+        Expense expense = CommonObjectUtils.getDefualtExpense1();
 
-        when(expenseRepository.findByIdAndUserEmail(expenseId, userEmail)).thenReturn(expense);
-        ExpensceResponseDto result = expenseService.getExpenseByIdAndUserEmail(expenseId, userEmail);
+        when(expenseRepository.findByIdAndUserEmail(expense.getId(), expense.getUserEmail())).thenReturn(expense);
+        ExpensceResponseDto result = expenseService.getExpenseByIdAndUserEmail(expense.getId(), expense.getUserEmail());
 
-        verify(expenseRepository).findByIdAndUserEmail(expenseId, userEmail);
-        assertEquals(expenseId, result.getId());
-        assertEquals("Test Expense", result.getDescription());
-        assertEquals(userEmail, result.getUserEmail());
-        assertEquals(100.0, result.getAmount());
-        assertEquals(ExpenseStatus.PENDING, result.getStatus());
+        verify(expenseRepository).findByIdAndUserEmail(expense.getId(), expense.getUserEmail());
+        assertEquals(expense.getId(), result.getId());
+        assertEquals(expense.getDescription(), result.getDescription());
+        assertEquals(expense.getUserEmail(), result.getUserEmail());
+        assertEquals(expense.getAmount(), result.getAmount());
+        assertEquals(expense.getStatus(), result.getStatus());
     }
 
     @Test
@@ -115,7 +92,7 @@ public class ExpenseServiceTest {
 
         when(expenseRepository.findByIdAndUserEmail(expenseId, userEmail)).thenReturn(null);
 
-        ResourceNotFoundException exception = org.junit.jupiter.api.Assertions.assertThrows(
+        ResourceNotFoundException exception = assertThrows(
                 ResourceNotFoundException.class,
                 () -> expenseService.getExpenseByIdAndUserEmail(expenseId, userEmail)
         );
@@ -126,45 +103,27 @@ public class ExpenseServiceTest {
 
     @Test
     public void testAddExpenseWithReceipt() {
-        String userEmail = "test@example.com";
         String receiptUrl = "https://storage.example.com/receipts/test123.jpg";
+        ExpenseRequest request = CommonObjectUtils.getDefaultExpenseRequest();
+        User mockUser = CommonObjectUtils.getDefaultUser();
 
-        ExpenseRequest request = new ExpenseRequest();
-        request.setDescription("Business Lunch");
-        request.setAmount(75.50);
-        request.setDate(LocalDate.now());
-        request.setExpenseType(ExpenseType.MEALS);
+        Expense savedExpense = CommonObjectUtils.getDefualtExpense1();
+        savedExpense.setReceiptPath(receiptUrl);
 
-        User mockUser = new User();
-        mockUser.setEmail(userEmail);
-
-        Expense savedExpense = Expense.builder()
-                .id(1L)
-                .user(mockUser)
-                .description(request.getDescription())
-                .amount(request.getAmount())
-                .date(request.getDate())
-                .expenseType(request.getExpenseType())
-                .receiptPath(receiptUrl)
-                .userEmail(userEmail)
-                .status(ExpenseStatus.PENDING)
-                .build();
-
-        when(userRepository.findByEmail(userEmail)).thenReturn(java.util.Optional.of(mockUser));
+        when(userRepository.findByEmail(mockUser.getEmail())).thenReturn(java.util.Optional.of(mockUser));
         when(expenseRepository.save(org.mockito.ArgumentMatchers.any(Expense.class))).thenReturn(savedExpense);
 
-        ExpensceResponseDto result = expenseService.addExpenseWithReceipt(request, userEmail, receiptUrl);
+        ExpensceResponseDto result = expenseService.addExpenseWithReceipt(request, mockUser.getEmail(), receiptUrl);
 
-        verify(userRepository).findByEmail(userEmail);
+        verify(userRepository).findByEmail(mockUser.getEmail());
         verify(expenseRepository).save(org.mockito.ArgumentMatchers.any(Expense.class));
 
-        assertEquals(1L, result.getId());
-        assertEquals("Business Lunch", result.getDescription());
-        assertEquals(userEmail, result.getUserEmail());
-        assertEquals(75.50, result.getAmount());
+        assertEquals(savedExpense.getId(), result.getId());
+        assertEquals(savedExpense.getDescription(), result.getDescription());
+        assertEquals(savedExpense.getAmount(), result.getAmount());
         assertEquals(receiptUrl, result.getReceiptPath());
-        assertEquals(ExpenseType.MEALS, result.getExpenseType());
-        assertEquals(ExpenseStatus.PENDING, result.getStatus());
+        assertEquals(savedExpense.getExpenseType(), result.getExpenseType());
+        assertEquals(savedExpense.getStatus(), result.getStatus());
     }
 
     @Test
@@ -172,13 +131,10 @@ public class ExpenseServiceTest {
         String userEmail = "test@example.com";
         String receiptUrl = "https://storage.example.com/receipts/test123.jpg";
 
-        ExpenseRequest request = new ExpenseRequest();
-        request.setDescription("Business Lunch");
-        request.setAmount(0.0); // Invalid amount
-        request.setDate(LocalDate.now());
-        request.setExpenseType(ExpenseType.MEALS);
+        ExpenseRequest request = CommonObjectUtils.getDefaultExpenseRequest();
+        request.setAmount(0.0);
 
-        IllegalArgumentException exception = org.junit.jupiter.api.Assertions.assertThrows(
+        IllegalArgumentException exception =assertThrows(
                 IllegalArgumentException.class,
                 () -> expenseService.addExpenseWithReceipt(request, userEmail, receiptUrl)
         );
@@ -188,60 +144,33 @@ public class ExpenseServiceTest {
 
     @Test
     public void testAddExpenseWithReceipt_UserNotFound() {
-        String userEmail = "nonexistent@example.com";
-        String receiptUrl = "https://storage.example.com/receipts/test123.jpg";
+        ExpenseRequest request = CommonObjectUtils.getDefaultExpenseRequest();
 
-        ExpenseRequest request = new ExpenseRequest();
-        request.setDescription("Business Lunch");
-        request.setAmount(75.50);
-        request.setDate(LocalDate.now());
-        request.setExpenseType(ExpenseType.MEALS);
+        when(userRepository.findByEmail(DUMMY_EMAIL)).thenReturn(Optional.empty());
 
-        when(userRepository.findByEmail(userEmail)).thenReturn(java.util.Optional.empty());
-
-        ResourceNotFoundException exception = org.junit.jupiter.api.Assertions.assertThrows(
+        ResourceNotFoundException exception = assertThrows(
                 ResourceNotFoundException.class,
-                () -> expenseService.addExpenseWithReceipt(request, userEmail, receiptUrl)
+                () -> expenseService.addExpenseWithReceipt(request, DUMMY_EMAIL, RECEIPT_URL)
         );
 
-        assertEquals("User not found with email: " + userEmail, exception.getMessage());
-        verify(userRepository).findByEmail(userEmail);
+        assertEquals("User not found with email: " + DUMMY_EMAIL, exception.getMessage());
+        verify(userRepository).findByEmail(DUMMY_EMAIL);
     }
 
     @Test
     public void testUpdateStatus() {
-        Long expenseId = 1L;
-        ExpenseStatus newStatus = ExpenseStatus.APPROVED;
+        Expense expense = CommonObjectUtils.getDefualtExpense1();
+        Expense updatedExpense = CommonObjectUtils.getDefualtExpense2();
 
-        Expense expense = Expense.builder()
-                .id(expenseId)
-                .description("Test Expense")
-                .userEmail("test@example.com")
-                .amount(100.0)
-                .date(LocalDate.now())
-                .expenseType(ExpenseType.ENTERTAINMENT)
-                .status(ExpenseStatus.PENDING)
-                .build();
-
-        Expense updatedExpense = Expense.builder()
-                .id(expenseId)
-                .description("Test Expense")
-                .userEmail("test@example.com")
-                .amount(100.0)
-                .date(expense.getDate())
-                .expenseType(ExpenseType.ENTERTAINMENT)
-                .status(newStatus)
-                .build();
-
-        when(expenseRepository.findById(expenseId)).thenReturn(java.util.Optional.of(expense));
+        when(expenseRepository.findById(expense.getId())).thenReturn(Optional.of(expense));
         when(expenseRepository.save(org.mockito.ArgumentMatchers.any(Expense.class))).thenReturn(updatedExpense);
 
-        Expense result = expenseService.updateStatus(expenseId, newStatus);
+        Expense result = expenseService.updateStatus(expense.getId(), updatedExpense.getStatus());
 
-        verify(expenseRepository).findById(expenseId);
+        verify(expenseRepository).findById(expense.getId());
         verify(expenseRepository).save(expense);
-        assertEquals(expenseId, result.getId());
-        assertEquals(newStatus, result.getStatus());
+        assertEquals(updatedExpense.getId(), result.getId());
+        assertEquals(updatedExpense.getStatus(), result.getStatus());
     }
 
     @Test
@@ -251,7 +180,7 @@ public class ExpenseServiceTest {
 
         when(expenseRepository.findById(expenseId)).thenReturn(java.util.Optional.empty());
 
-        ResourceNotFoundException exception = org.junit.jupiter.api.Assertions.assertThrows(
+        ResourceNotFoundException exception = assertThrows(
                 ResourceNotFoundException.class,
                 () -> expenseService.updateStatus(expenseId, newStatus)
         );
