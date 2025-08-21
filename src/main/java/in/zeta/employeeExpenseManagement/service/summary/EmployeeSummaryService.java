@@ -22,10 +22,10 @@ public class EmployeeSummaryService {
         this.mapper = mapper;
     }
 
-    public EmployeeSummaryDTO getSummary(String email, LocalDate start, LocalDate end) {
-        Double total = expenseRepository.findTotalAmountByUser(email, start, end);
-        List<MonthlyTotalDTO> monthly = mapper.toMonthlyTotals(expenseRepository.findMonthlyTotalsByUser(email, start, end));
-        List<TypeBreakdownDTO> types = mapper.toTypeBreakdown(expenseRepository.findTypeBreakdownByUser(email, start, end));
+    public EmployeeSummaryDTO getSummary(String email, LocalDate start, LocalDate end,String expenseType) {
+        Double total = expenseRepository.findTotalAmountByUser(email, start, end, expenseType);
+        List<MonthlyTotalDTO> monthly = mapper.toMonthlyTotals(expenseRepository.findMonthlyTotalsByUser(email, start, end,expenseType));
+        List<TypeBreakdownDTO> types = mapper.toTypeBreakdown(expenseRepository.findTypeBreakdownByUser(email, start, end,expenseType));
 
         EmployeeSummaryDTO dto = new EmployeeSummaryDTO();
         dto.setUserEmail(email);

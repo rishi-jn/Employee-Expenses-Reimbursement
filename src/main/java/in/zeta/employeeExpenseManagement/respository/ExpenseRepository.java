@@ -23,12 +23,14 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
         WHERE user_email = :email
           AND date >= COALESCE(:startDate, date)
           AND date <= COALESCE(:endDate, date)
+          AND (:expenseType IS NULL OR expense_type = :expenseType)
         GROUP BY month
         ORDER BY month
         """, nativeQuery = true)
         List<MonthlyTotalView> findMonthlyTotalsByUser(@Param("email") String email,
                                                        @Param("startDate") LocalDate startDate,
-                                                       @Param("endDate") LocalDate endDate);
+                                                       @Param("endDate") LocalDate endDate,
+                                                       @Param("expenseType") String expenseType);
 
         // Type breakdown for a single user
         @Query(value = """
@@ -37,11 +39,13 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
         WHERE user_email = :email
           AND date >= COALESCE(:startDate, date)
           AND date <= COALESCE(:endDate, date)
+          AND (:expenseType IS NULL OR expense_type = :expenseType)
         GROUP BY expense_type
         """, nativeQuery = true)
         List<TypeBreakdownView> findTypeBreakdownByUser(@Param("email") String email,
                                                         @Param("startDate") LocalDate startDate,
-                                                        @Param("endDate") LocalDate endDate);
+                                                        @Param("endDate") LocalDate endDate,
+                                                        @Param("expenseType") String expenseType);
 
         // Admin: monthly totals across all users
         @Query(value = """
@@ -69,14 +73,17 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
         // Total amount for a user in range
         @Query(value = """
-        SELECT COALESCE(SUM(amount),0) FROM expense
-        WHERE user_email = :email
-          AND date >= COALESCE(:startDate, date)
-          AND date <= COALESCE(:endDate, date)
-        """, nativeQuery = true)
+            SELECT COALESCE(SUM(amount),0) 
+            FROM expense
+            WHERE user_email = :email
+            AND date >= COALESCE(:startDate, date)
+            AND date <= COALESCE(:endDate, date)
+            AND (:expenseType IS NULL OR expense_type = :expenseType)
+            """, nativeQuery = true)
         Double findTotalAmountByUser(@Param("email") String email,
                                      @Param("startDate") LocalDate startDate,
-                                     @Param("endDate") LocalDate endDate);
+                                     @Param("endDate") LocalDate endDate,
+                                     @Param("expenseType") String expenseType);
 
         // Total amount overall (admin)
         @Query(value = """
